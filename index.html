@@ -1,34 +1,57 @@
-<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Hen Farm Deluxe</title>
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartoon Chicken Egg Laying</title>
 <style>
-body{margin:0;font-family:Arial;overflow:hidden;background:linear-gradient(#7fd3ff 0 65%,#6fcf5b 65%)}
-#scene{position:relative;width:100vw;height:100vh}
-.sun{position:absolute;right:60px;top:40px;width:90px;height:90px;border-radius:50%;background:#ffd54d}
-.cloud{position:absolute;font-size:54px;animation:cloud 25s linear infinite}.c2{top:80px;animation-duration:35s}.c1{top:25px}
-@keyframes cloud{from{left:-10%}to{left:110%}}
-.grass{position:absolute;bottom:0;width:100%;height:35%;background:#6fcf5b}
-.fence{position:absolute;bottom:35%;width:100%;height:12px;background:repeating-linear-gradient(90deg,#c49a6c 0 24px,#eee0 24px 48px)}
-.hen{position:absolute;left:80px;bottom:150px;font-size:110px;transition:left 3s linear}
-.walk{animation:walk .22s infinite alternate}@keyframes walk{to{transform:translateY(-7px) rotate(4deg)}}
-.egg{position:absolute;font-size:44px;opacity:0}.drop{animation:drop .8s forwards}@keyframes drop{to{transform:translateY(70px);opacity:1}}
-.panel{position:absolute;left:20px;top:20px;background:#ffffffd9;padding:14px;border-radius:12px}
-button{padding:12px 20px;font-size:18px}
-</style></head><body><div id='scene'><div class='sun'></div><div class='cloud c1'>☁️</div><div class='cloud c2'>☁️</div><div class='fence'></div><div class='grass'></div><div class='panel'><h2>🐔 Hen Farm Deluxe</h2><button onclick='lay()'>Lay 4 Eggs</button><p>Daily Eggs: <b>4</b></p><p>Total Eggs: <span id='count'>0</span></p><p><small>Optional: add cluck.mp3 beside this file.</small></p></div><div id='hen' class='hen'>🐔</div><audio id='cluck'><source src='cluck.mp3' type='audio/mpeg'></audio></div>
+body{margin:0;overflow:hidden;background:linear-gradient(#87ceeb,#dff6ff);}
+#farm{position:relative;width:100vw;height:100vh;}
+.cloud{position:absolute;width:120px;height:50px;background:#fff;border-radius:30px;animation:move 20s linear infinite}
+@keyframes move{from{left:-150px}to{left:110vw}}
+#ground{position:absolute;bottom:0;width:100%;height:30%;background:#6cbf4a}
+#barn{position:absolute;left:5%;bottom:30%;width:120px;height:90px;background:#b33}.roof{position:absolute;left:0;top:-30px;border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:30px solid #733}
+#chicken{position:absolute;left:40%;bottom:30%;width:180px;height:140px}
+svg{width:100%;height:100%}
+.egg{position:absolute;width:24px;height:32px;background:#fff;border-radius:50% 50% 45% 45%;border:2px solid #ddd}
+button{position:absolute;top:10px;right:10px}
+</style></head><body><div id=farm>
+<div class=cloud style="top:10%;animation-delay:0s"></div><div class=cloud style="top:18%;animation-delay:-8s"></div>
+<div id=barn><div class=roof></div></div><div id=ground></div>
+<div id=chicken><svg viewBox="0 0 200 150">
+<g id=head style="transform-origin:120px 55px">
+<ellipse cx="80" cy="80" rx="55" ry="40" fill="#fff"/>
+<circle cx="125" cy="55" r="28" fill="#fff"/>
+<circle id=e1 cx="120" cy="50" r="3"/><circle id=e2 cx="132" cy="50" r="3"/>
+<polygon points="145,57 160,62 145,67" fill="orange"/>
+<path d="M116 28 l8 -12 l8 12" fill="red"/>
+</g>
+<path id=wing d="M70 80 q30 -30 45 5 q-15 20 -45 5" fill="#eee"/>
+<line id=l1 x1="70" y1="118" x2="65" y2="145" stroke="#d9a400" stroke-width="4"/>
+<line id=l2 x1="92" y1="118" x2="98" y2="145" stroke="#d9a400" stroke-width="4"/>
+</svg></div>
+<button onclick="start()">Replay</button>
+<audio id=cluck src="cluck.mp3"></audio>
+</div>
 <script>
-let total=0;
-function lay(){
-const hen=document.getElementById('hen');const scene=document.getElementById('scene');const snd=document.getElementById('cluck');
-document.querySelectorAll('.egg').forEach(e=>e.remove());
-hen.classList.add('walk');hen.style.left='480px';
-setTimeout(()=>{snd.play().catch(()=>{});},1200);
-setTimeout(()=>{
-for(let i=0;i<4;i++){
-let egg=document.createElement('div');
-egg.className='egg';egg.textContent='🥚';
-egg.style.left=(500+i*42)+'px';egg.style.bottom='140px';
-scene.appendChild(egg);
-setTimeout(()=>{egg.classList.add('drop');document.getElementById('count').textContent=++total;},i*300);
+const wing=document.getElementById('wing'),head=document.getElementById('head'),e1=document.getElementById('e1'),e2=document.getElementById('e2');
+let t=0,laid=0;
+function anim(){
+ t+=0.08;
+ wing.setAttribute('transform',`rotate(${Math.sin(t*8)*15} 90 80)`);
+ head.setAttribute('transform',`translate(0 ${Math.sin(t*4)*2})`);
+ let r=(Math.floor(t*2)%8==0)?1:3;e1.setAttribute('r',r);e2.setAttribute('r',r);
+ requestAnimationFrame(anim);
 }
-setTimeout(()=>{hen.style.left='80px';hen.classList.remove('walk');},1800);
-},3000);
+anim();
+function egg(i){
+ const e=document.createElement('div');e.className='egg';farm.appendChild(e);
+ let x=window.innerWidth*0.48,y=window.innerHeight*0.6,v=-10,g=.5,b=0;
+ function step(){v+=g;y+=v;if(y>window.innerHeight*0.68){y=window.innerHeight*0.68;v=-v*.5;b++;if(b>2)return;}
+ e.style.left=(x+i*30)+'px';e.style.top=y+'px';requestAnimationFrame(step)}
+ step();
 }
+function start(){
+ document.querySelectorAll('.egg').forEach(x=>x.remove());laid=0;
+ try{cluck.play()}catch(e){}
+ let id=setInterval(()=>{egg(laid);try{cluck.currentTime=0;cluck.play()}catch(e){};laid++;if(laid==4)clearInterval(id)},1200);
+}
+start();
 </script></body></html>
