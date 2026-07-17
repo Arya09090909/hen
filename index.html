@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Hen Farm Deluxe</title>
+<style>
+body{margin:0;font-family:Arial;overflow:hidden;background:linear-gradient(#7fd3ff 0 65%,#6fcf5b 65%)}
+#scene{position:relative;width:100vw;height:100vh}
+.sun{position:absolute;right:60px;top:40px;width:90px;height:90px;border-radius:50%;background:#ffd54d}
+.cloud{position:absolute;font-size:54px;animation:cloud 25s linear infinite}.c2{top:80px;animation-duration:35s}.c1{top:25px}
+@keyframes cloud{from{left:-10%}to{left:110%}}
+.grass{position:absolute;bottom:0;width:100%;height:35%;background:#6fcf5b}
+.fence{position:absolute;bottom:35%;width:100%;height:12px;background:repeating-linear-gradient(90deg,#c49a6c 0 24px,#eee0 24px 48px)}
+.hen{position:absolute;left:80px;bottom:150px;font-size:110px;transition:left 3s linear}
+.walk{animation:walk .22s infinite alternate}@keyframes walk{to{transform:translateY(-7px) rotate(4deg)}}
+.egg{position:absolute;font-size:44px;opacity:0}.drop{animation:drop .8s forwards}@keyframes drop{to{transform:translateY(70px);opacity:1}}
+.panel{position:absolute;left:20px;top:20px;background:#ffffffd9;padding:14px;border-radius:12px}
+button{padding:12px 20px;font-size:18px}
+</style></head><body><div id='scene'><div class='sun'></div><div class='cloud c1'>☁️</div><div class='cloud c2'>☁️</div><div class='fence'></div><div class='grass'></div><div class='panel'><h2>🐔 Hen Farm Deluxe</h2><button onclick='lay()'>Lay 4 Eggs</button><p>Daily Eggs: <b>4</b></p><p>Total Eggs: <span id='count'>0</span></p><p><small>Optional: add cluck.mp3 beside this file.</small></p></div><div id='hen' class='hen'>🐔</div><audio id='cluck'><source src='cluck.mp3' type='audio/mpeg'></audio></div>
+<script>
+let total=0;
+function lay(){
+const hen=document.getElementById('hen');const scene=document.getElementById('scene');const snd=document.getElementById('cluck');
+document.querySelectorAll('.egg').forEach(e=>e.remove());
+hen.classList.add('walk');hen.style.left='480px';
+setTimeout(()=>{snd.play().catch(()=>{});},1200);
+setTimeout(()=>{
+for(let i=0;i<4;i++){
+let egg=document.createElement('div');
+egg.className='egg';egg.textContent='🥚';
+egg.style.left=(500+i*42)+'px';egg.style.bottom='140px';
+scene.appendChild(egg);
+setTimeout(()=>{egg.classList.add('drop');document.getElementById('count').textContent=++total;},i*300);
+}
+setTimeout(()=>{hen.style.left='80px';hen.classList.remove('walk');},1800);
+},3000);
+}
+</script></body></html>
